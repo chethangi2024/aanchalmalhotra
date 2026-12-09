@@ -13,7 +13,7 @@ interface BookDetailClientProps {
 }
 
 const COVER_DIMENSIONS: Record<string, { width: number; height: number }> = {
-  "a-handful-of-home": { width: 1458, height: 1716 },
+  "a-handful-of-home": { width: 8252, height: 9480 },
   "bahrisons-chronicle-of-a-bookshop": { width: 776, height: 1188 },
   "the-book-of-everlasting-things": { width: 1857, height: 2787 },
   "in-the-language-of-remembering": { width: 1890, height: 2787 },
@@ -514,7 +514,11 @@ export default function BookDetailClient({ book }: BookDetailClientProps) {
                               {/* Caption beneath cover */}
                               <div className="image-caption-gap mt-3.5 text-center w-full flex justify-center">
                                 <p
-                                  className="text-[15px] sm:text-[16px] font-normal leading-snug m-0 edition-cover-caption"
+                                  className={`text-[15px] sm:text-[16px] font-normal leading-snug m-0 edition-cover-caption${
+                                    isEverlastingThings && ed.id === "the-netherlands"
+                                      ? " min-[520px]:max-md:whitespace-nowrap min-[960px]:whitespace-nowrap"
+                                      : ""
+                                  }`}
                                   style={{ color: "var(--color-text-muted)" }}
                                 >
                                   {ed.region}, <em className="italic">{ed.publisher}</em>

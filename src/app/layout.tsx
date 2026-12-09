@@ -3,6 +3,7 @@ import { Crimson_Text } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import ImageProtection from "@/components/layout/ImageProtection";
 
 // Crimson Text - primary typography throughout the entire website
 const crimsonText = Crimson_Text({
@@ -42,6 +43,7 @@ export default function RootLayout({
       className={`${crimsonText.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-[var(--color-bg)] text-[var(--color-text-primary)] antialiased">
+        <ImageProtection />
         <Header />
         <main id="main-content" className="flex-1">
           {children}

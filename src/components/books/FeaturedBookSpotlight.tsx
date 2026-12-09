@@ -95,7 +95,7 @@ export default function FeaturedBookSpotlight({
                 style={{ aspectRatio: "7290 / 8581" }}
               >
                 <Image
-                  src={book.coverImage}
+                  src={details?.coverImage || book.coverImage}
                   alt={book.coverAlt || `Cover artwork for ${book.title}`}
                   fill
                   sizes="(max-width: 768px) 80vw, 340px"

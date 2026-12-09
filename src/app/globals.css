@@ -484,3 +484,22 @@ a:active,
     margin-right: 0;
   }
 }
+
+/* Global Browser-Level Image Protection:
+   Prevents casual drag-to-desktop saving and mobile long-press image callouts
+   without blocking link clicks, gallery buttons, pinch-to-zoom, or scrolling. */
+img,
+picture,
+a:has(img) {
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+}
+
+img,
+picture {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

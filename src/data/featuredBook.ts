@@ -4,6 +4,7 @@ export interface FeaturedHomepageSection {
   tag: string;
   badge?: string;
   releaseDate?: string;
+  coverImage?: string;
   leadParagraph: string;
   fullDescription: string[];
   illustratorCredit?: string;
@@ -30,6 +31,7 @@ export const featuredBookConfig: FeaturedBookConfig = {
     tag: "Forthcoming Publication",
     badge: "May 2026",
     releaseDate: "Expected May 2026",
+    coverImage: "/images/books/forthcoming-cover-a-handful-of-home.jpg",
     leadParagraph: "A Handful of Home is a museum you can hold in your hands.",
     fullDescription: [
       "A Handful of Home is a museum you can hold in your hands.",

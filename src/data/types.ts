@@ -2,6 +2,7 @@ export interface LightboxItem {
   src: string;
   alt: string;
   caption?: string;
+  rotation?: 90;
 }
 
 export interface BookEdition {

@@ -12,6 +12,7 @@ export interface GallerySlide {
   title: string;
   caption?: string;
   alt: string;
+  rotation?: 90;
 }
 
 export const visualArtProjects: VisualProjectIndexItem[] = [
@@ -354,6 +355,7 @@ export const everlastingThingsSlides: GallerySlide[] = [
     title: "The Book of Everlasting Things",
     caption: "Research, detail",
     alt: "Research, detail",
+    rotation: 90,
   },
   {
     id: 41,

@@ -10,7 +10,7 @@ export const booksData: Book[] = [
     tagline: "Transforms a complex history into a gentle and accessible introduction for younger readers.",
     authorCredit: "THE PARTITION OF INDIA IN 100 OBJECTS",
     publisherCredit: "Coming May 2026",
-    coverImage: "/images/books/handful-of-home-clean.jpg",
+    coverImage: "/images/books/forthcoming-cover-a-handful-of-home.jpg",
     coverAlt: "A Handful of Home book cover",
     synopsis: [
       "A Handful of Home is a museum you can hold in your hands.",
@@ -57,7 +57,7 @@ export const booksData: Book[] = [
     galleryImages: [
       {
         src: "/images/books/bahrisons-gallery/01-gulyani-family-kingsway-camp-1948.jpg",
-        caption: "Gulyani family in Kingsway Camp, 1948",
+        caption: "Guliani family in Kingsway Camp, 1948",
         alt: "Gulyani family in Kingsway Camp, 1948",
       },
       {
@@ -72,7 +72,7 @@ export const booksData: Book[] = [
       },
       {
         src: "/images/books/bahrisons-gallery/04-young-bhag-gulyani.jpg",
-        caption: "Young Bhag Gulyani",
+        caption: "Young Bhag Guliani",
         alt: "Young Bhag Gulyani portrait",
       },
       {

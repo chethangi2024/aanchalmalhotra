@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
 import type { GallerySlide } from "@/data/visualArtData";
-import GalleryLightbox from "@/components/ui/GalleryLightbox";
+import GalleryLightbox, {
+  encodeStaticAssetUrl,
+  getOptimizedSlideshowUrl,
+} from "@/components/ui/GalleryLightbox";
 import { LightboxItem } from "@/data/types";
 
 interface EverlastingThingsClientProps {
@@ -14,16 +17,51 @@ export default function EverlastingThingsClient({
   slides,
 }: EverlastingThingsClientProps) {
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
+  // Per-thumbnail fallback stage if an initial cold-cache /_next/image request fails:
+  // 0 = Next.js optimized WebP, 1 = direct percent-encoded static asset fallback
+  const [thumbFallbackMap, setThumbFallbackMap] = useState<Record<number, boolean>>({});
+  const hoverPreloadCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
 
-  const lightboxItems: LightboxItem[] = slides.map((slide) => ({
-    src: slide.image,
-    alt: slide.alt || slide.caption || "The Book of Everlasting Things research image",
-    caption: slide.caption || "",
-  }));
+  const lightboxItems: LightboxItem[] = useMemo(
+    () =>
+      slides.map((slide) => ({
+        src: slide.image,
+        alt: slide.alt || slide.caption || "The Book of Everlasting Things research image",
+        caption: slide.caption || "",
+        rotation: slide.rotation,
+      })),
+    [slides]
+  );
 
-  const handleOpenLightbox = (index: number) => {
-    setActiveLightboxIndex(index);
-  };
+  const prewarmSlideshowAt = useCallback(
+    (index: number) => {
+      if (typeof window === "undefined" || slides.length === 0) return;
+      const cache = hoverPreloadCacheRef.current;
+      [0, 1, -1].forEach((offset) => {
+        const targetIdx = (index + offset + slides.length) % slides.length;
+        const rawSrc = slides[targetIdx]?.image;
+        if (!rawSrc) return;
+        const url = getOptimizedSlideshowUrl(rawSrc);
+        if (!url || cache.has(url)) return;
+        const img = new window.Image();
+        img.decoding = "async";
+        img.onerror = () => {
+          cache.delete(url);
+        };
+        img.src = url;
+        cache.set(url, img);
+      });
+    },
+    [slides]
+  );
+
+  const handleOpenLightbox = useCallback(
+    (index: number) => {
+      prewarmSlideshowAt(index);
+      setActiveLightboxIndex(index);
+    },
+    [prewarmSlideshowAt]
+  );
 
   const handleCloseLightbox = useCallback(() => {
     setActiveLightboxIndex(null);
@@ -42,6 +80,10 @@ export default function EverlastingThingsClient({
       return (prev + 1) % lightboxItems.length;
     });
   }, [lightboxItems.length]);
+
+  const handleThumbError = useCallback((slideId: number) => {
+    setThumbFallbackMap((prev) => (prev[slideId] ? prev : { ...prev, [slideId]: true }));
+  }, []);
 
   return (
     <div className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]">
@@ -64,28 +106,68 @@ export default function EverlastingThingsClient({
           <div className="max-w-4xl mx-auto">
             {/* Gallery Grid matching Remnants of a Separation editions styling */}
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 items-start">
-              {slides.map((slide, idx) => (
-                <div key={slide.id} className="flex flex-col items-center text-center w-full">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenLightbox(idx)}
-                    className="group w-full max-w-[200px] flex flex-col items-center focus:outline-none focus-visible:ring-1 focus-visible:ring-[#222222] cursor-pointer"
-                    aria-label={`View enlarged research image ${idx + 1}: ${slide.caption || slide.alt || "Research image"}`}
-                  >
-                    <div className="relative w-full aspect-[4/3] flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
-                      <Image
-                        src={slide.image}
-                        alt={slide.alt || slide.caption || "Research image"}
-                        fill
-                        sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
-                        className="object-contain"
-                        priority={idx < 4}
-                        loading={idx < 4 ? "eager" : "lazy"}
-                      />
-                    </div>
-                  </button>
-                </div>
-              ))}
+              {slides.map((slide, idx) => {
+                const useStaticFallback = Boolean(thumbFallbackMap[slide.id]);
+                const thumbSrc = useStaticFallback
+                  ? encodeStaticAssetUrl(slide.image)
+                  : slide.image;
+                const isAboveFold = idx < 12;
+
+                return (
+                  <div key={slide.id} className="flex flex-col items-center text-center w-full">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenLightbox(idx)}
+                      onMouseEnter={() => prewarmSlideshowAt(idx)}
+                      onFocus={() => prewarmSlideshowAt(idx)}
+                      onTouchStart={() => prewarmSlideshowAt(idx)}
+                      className="group w-full max-w-[200px] flex flex-col items-center focus:outline-none focus-visible:ring-1 focus-visible:ring-[#222222] cursor-pointer"
+                      aria-label={`View enlarged research image ${idx + 1}: ${slide.caption || slide.alt || "Research image"}`}
+                    >
+                      <div className="relative w-full aspect-[4/3] flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
+                        {slide.rotation === 90 ? (
+                          <div className="relative h-full aspect-[3/4] overflow-hidden">
+                            <div
+                              className="absolute"
+                              style={{
+                                top: "50%",
+                                left: "50%",
+                                width: "calc(100% * 4 / 3)",
+                                height: "75%",
+                                transform: "translate(-50%, -50%) rotate(90deg)",
+                              }}
+                            >
+                              <Image
+                                src={thumbSrc}
+                                alt={slide.alt || slide.caption || "Research image"}
+                                fill
+                                unoptimized={useStaticFallback}
+                                sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
+                                className="object-contain"
+                                loading={isAboveFold ? "eager" : "lazy"}
+                                fetchPriority={idx < 8 ? "high" : "auto"}
+                                onError={() => handleThumbError(slide.id)}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <Image
+                            src={thumbSrc}
+                            alt={slide.alt || slide.caption || "Research image"}
+                            fill
+                            unoptimized={useStaticFallback}
+                            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
+                            className="object-contain"
+                            loading={isAboveFold ? "eager" : "lazy"}
+                            fetchPriority={idx < 8 ? "high" : "auto"}
+                            onError={() => handleThumbError(slide.id)}
+                          />
+                        )}
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
 
             {/* About Section - Directly beneath gallery, matching In Praise of Shadows */}

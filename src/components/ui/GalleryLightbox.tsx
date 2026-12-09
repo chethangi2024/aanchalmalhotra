@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LightboxItem } from "@/data/types";
 
 export interface GalleryLightboxProps {
@@ -10,6 +10,46 @@ export interface GalleryLightboxProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
+}
+
+/**
+ * Normalizes a local `/images/...` path to decoded raw segments so we never double-encode.
+ */
+export function normalizeLocalAssetPath(src: string): string {
+  if (!src || !src.startsWith("/")) return src;
+  return src
+    .split("/")
+    .map((segment, idx) => {
+      if (idx === 0 || !segment) return "";
+      try {
+        return decodeURIComponent(segment);
+      } catch {
+        return segment;
+      }
+    })
+    .join("/");
+}
+
+/**
+ * Strictly RFC-3986 percent-encodes each path segment (spaces, double spaces, commas, accented UTF-8).
+ */
+export function encodeStaticAssetUrl(src: string): string {
+  if (!src || !src.startsWith("/") || src.startsWith("/_next/")) return src;
+  const normalized = normalizeLocalAssetPath(src);
+  return normalized
+    .split("/")
+    .map((segment, idx) => (idx === 0 ? "" : encodeURIComponent(segment)))
+    .join("/");
+}
+
+/**
+ * Returns the Next.js WebP-optimized slideshow URL for fast delivery (shrinks 1.7MB PNGs to ~115KB),
+ * matching configured `deviceSizes` (1200) and default quality (75).
+ */
+export function getOptimizedSlideshowUrl(src: string): string {
+  if (!src || !src.startsWith("/") || src.startsWith("/_next/")) return src;
+  const normalized = normalizeLocalAssetPath(src);
+  return `/_next/image?url=${encodeURIComponent(normalized)}&w=1200&q=75`;
 }
 
 function renderFormattedCaption(text: string) {
@@ -34,6 +74,61 @@ export default function GalleryLightbox({
   onPrev,
   onNext,
 }: GalleryLightboxProps) {
+  // Retain preloaded Image objects in memory so JS GC never aborts in-flight requests
+  // and forward/backward navigation stays warm in memory cache.
+  const preloadCacheRef = useRef<Map<string, HTMLImageElement>>(new Map());
+
+  // Track per-slide fallback/retry state: 0 = optimized WebP URL, 1 = direct static CDN fallback, 2 = direct static cache-bust retry
+  const [fallbackStageBySrc, setFallbackStageBySrc] = useState<Record<string, number>>({});
+  const [loadedUrlMap, setLoadedUrlMap] = useState<Record<string, boolean>>({});
+
+  const safeIndex = items.length > 0 ? ((currentIndex % items.length) + items.length) % items.length : 0;
+  const currentItem = items[safeIndex];
+
+  const resolveSlideUrl = useCallback(
+    (rawSrc: string, stage: number): string => {
+      if (!rawSrc) return "";
+      if (!rawSrc.startsWith("/") || rawSrc.startsWith("/_next/")) {
+        return stage > 0 ? `${rawSrc}${rawSrc.includes("?") ? "&" : "?"}retry=${stage}` : rawSrc;
+      }
+      if (stage === 0) {
+        return getOptimizedSlideshowUrl(rawSrc);
+      }
+      const directUrl = encodeStaticAssetUrl(rawSrc);
+      return stage >= 2 ? `${directUrl}?retry=${stage}` : directUrl;
+    },
+    []
+  );
+
+  const currentStage = currentItem ? fallbackStageBySrc[currentItem.src] ?? 0 : 0;
+  const resolvedCurrentUrl = currentItem ? resolveSlideUrl(currentItem.src, currentStage) : "";
+  const isCurrentLoaded = resolvedCurrentUrl ? Boolean(loadedUrlMap[resolvedCurrentUrl]) : false;
+
+  const markUrlLoaded = useCallback((url: string) => {
+    if (!url) return;
+    setLoadedUrlMap((prev) => (prev[url] ? prev : { ...prev, [url]: true }));
+  }, []);
+
+  // Callback ref checks synchronous cache completion so preloaded slides show in 0ms without flicker
+  const handleImgRef = useCallback(
+    (node: HTMLImageElement | null) => {
+      if (node && node.complete && node.naturalWidth > 0 && resolvedCurrentUrl) {
+        markUrlLoaded(resolvedCurrentUrl);
+      }
+    },
+    [resolvedCurrentUrl, markUrlLoaded]
+  );
+
+  const handleImageError = useCallback(() => {
+    if (!currentItem) return;
+    const rawSrc = currentItem.src;
+    setFallbackStageBySrc((prev) => {
+      const curr = prev[rawSrc] ?? 0;
+      if (curr >= 2) return prev;
+      return { ...prev, [rawSrc]: curr + 1 };
+    });
+  }, [currentItem]);
+
   useEffect(() => {
     if (!isOpen || items.length === 0) return;
 
@@ -53,22 +148,49 @@ export default function GalleryLightbox({
     };
   }, [isOpen, items.length, onClose, onPrev, onNext]);
 
-  // Preload adjacent images to prevent repeated re-fetching and eliminate lag
+  // Bidirectional sliding-window preloader (±4 slides, prioritized nearest-first) with persistent ref retention
   useEffect(() => {
-    if (!isOpen || items.length <= 1) return;
-    const nextIdx = (currentIndex + 1) % items.length;
-    const prevIdx = (currentIndex - 1 + items.length) % items.length;
-    [items[nextIdx]?.src, items[prevIdx]?.src].forEach((src) => {
-      if (src && typeof window !== "undefined") {
-        const img = new window.Image();
-        img.src = src;
-      }
+    if (!isOpen || items.length <= 1 || typeof window === "undefined") return;
+
+    const cache = preloadCacheRef.current;
+    const offsets = [1, -1, 2, -2, 3, -3, 4, -4];
+
+    offsets.forEach((offset) => {
+      const idx = (safeIndex + offset + items.length * 4) % items.length;
+      const rawSrc = items[idx]?.src;
+      if (!rawSrc) return;
+
+      const stage = fallbackStageBySrc[rawSrc] ?? 0;
+      const targetUrl = resolveSlideUrl(rawSrc, stage);
+      if (!targetUrl || cache.has(targetUrl)) return;
+
+      const preloadImg = new window.Image();
+      preloadImg.decoding = "async";
+      preloadImg.onload = () => {
+        markUrlLoaded(targetUrl);
+      };
+      preloadImg.onerror = () => {
+        cache.delete(targetUrl);
+        // Pre-warm direct static fallback if optimized endpoint fails for a neighbor slide
+        const directFallback = encodeStaticAssetUrl(rawSrc);
+        if (directFallback && !cache.has(directFallback)) {
+          const fallbackImg = new window.Image();
+          fallbackImg.decoding = "async";
+          fallbackImg.onload = () => markUrlLoaded(directFallback);
+          fallbackImg.src = directFallback;
+          cache.set(directFallback, fallbackImg);
+        }
+        setFallbackStageBySrc((prev) => {
+          const curr = prev[rawSrc] ?? 0;
+          return curr < 1 ? { ...prev, [rawSrc]: 1 } : prev;
+        });
+      };
+      preloadImg.src = targetUrl;
+      cache.set(targetUrl, preloadImg);
     });
-  }, [isOpen, currentIndex, items]);
+  }, [isOpen, safeIndex, items, fallbackStageBySrc, resolveSlideUrl, markUrlLoaded]);
 
-  if (!isOpen || items.length === 0) return null;
-
-  const currentItem = items[currentIndex] || items[0];
+  if (!isOpen || items.length === 0 || !currentItem) return null;
 
   return (
     <div
@@ -84,7 +206,7 @@ export default function GalleryLightbox({
           className="text-[17px] sm:text-[19px] tracking-[0.1em] uppercase font-[family-name:var(--font-serif-body)]"
           style={{ fontFamily: "var(--font-serif-body)" }}
         >
-          {currentIndex + 1} / {items.length}
+          {safeIndex + 1} / {items.length}
         </span>
         <button
           type="button"
@@ -120,7 +242,7 @@ export default function GalleryLightbox({
             e.stopPropagation();
             onPrev();
           }}
-          className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 p-2 sm:p-3 text-white/70 hover:text-white bg-black/30 hover:bg-black/60 rounded-full transition-colors z-10 cursor-pointer focus:outline-none focus:ring-1 focus:ring-white"
+          className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 p-2 sm:p-3 text-white/70 hover:text-white bg-black/30 hover:bg-black/60 rounded-full transition-colors z-20 cursor-pointer focus:outline-none focus:ring-1 focus:ring-white"
           aria-label="Previous image"
         >
           <svg
@@ -145,13 +267,75 @@ export default function GalleryLightbox({
         className="relative max-w-4xl max-h-[85vh] w-full px-9 sm:px-14 md:px-16 flex flex-col items-center justify-center z-10"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative w-full max-h-[58vh] sm:max-h-[66vh] md:max-h-[72vh] flex items-center justify-center">
+        <div className="relative w-full min-h-[180px] max-h-[58vh] sm:max-h-[66vh] md:max-h-[72vh] flex items-center justify-center">
+          {!isCurrentLoaded && (
+            <div
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
+              aria-hidden="true"
+            >
+              <span className="w-7 h-7 rounded-full border-2 border-white/25 border-t-white/80 animate-spin" />
+            </div>
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={currentItem.src}
-            alt={currentItem.alt}
-            className="max-h-[58vh] sm:max-h-[66vh] md:max-h-[72vh] max-w-full object-contain shadow-2xl rounded-xs bg-[#1A1918]"
-          />
+          {currentItem.rotation === 90 ? (
+            <div
+              className={`relative max-w-full overflow-hidden shadow-2xl rounded-xs bg-[#1A1918] transition-opacity duration-150 ${
+                isCurrentLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              {/* Intrinsic 3:4 portrait sizer matching 1350x1800 rotated bounds across all viewports */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1350' height='1800' viewBox='0 0 1350 1800'/%3E"
+                alt=""
+                width={1350}
+                height={1800}
+                aria-hidden="true"
+                className="block max-h-[58vh] sm:max-h-[66vh] md:max-h-[72vh] max-w-full w-auto h-auto pointer-events-none opacity-0 select-none"
+              />
+              <div
+                className="absolute"
+                style={{
+                  top: "50%",
+                  left: "50%",
+                  width: "calc(100% * 4 / 3)",
+                  height: "75%",
+                  transform: "translate(-50%, -50%) rotate(90deg)",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  key={resolvedCurrentUrl}
+                  ref={handleImgRef}
+                  src={resolvedCurrentUrl}
+                  alt={currentItem.alt}
+                  draggable={false}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  onLoad={() => markUrlLoaded(resolvedCurrentUrl)}
+                  onError={handleImageError}
+                  className="w-full h-full object-contain block"
+                />
+              </div>
+            </div>
+          ) : (
+            <img
+              key={resolvedCurrentUrl}
+              ref={handleImgRef}
+              src={resolvedCurrentUrl}
+              alt={currentItem.alt}
+              draggable={false}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              onLoad={() => markUrlLoaded(resolvedCurrentUrl)}
+              onError={handleImageError}
+              className={`max-h-[58vh] sm:max-h-[66vh] md:max-h-[72vh] max-w-full object-contain shadow-2xl rounded-xs bg-[#1A1918] transition-opacity duration-150 ${
+                isCurrentLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          )}
         </div>
         {currentItem.caption && (
           <div
@@ -180,7 +364,7 @@ export default function GalleryLightbox({
             e.stopPropagation();
             onNext();
           }}
-          className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 p-2 sm:p-3 text-white/70 hover:text-white bg-black/30 hover:bg-black/60 rounded-full transition-colors z-10 cursor-pointer focus:outline-none focus:ring-1 focus:ring-white"
+          className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 p-2 sm:p-3 text-white/70 hover:text-white bg-black/30 hover:bg-black/60 rounded-full transition-colors z-20 cursor-pointer focus:outline-none focus:ring-1 focus:ring-white"
           aria-label="Next image"
         >
           <svg
