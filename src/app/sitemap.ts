@@ -9,7 +9,7 @@ const BASE_URL = (
 
 function getFileLastModified(relativeFilePath: string): Date | undefined {
   try {
-    const fullPath = path.join(process.cwd(), relativeFilePath);
+    const fullPath = path.join(/*turbopackIgnore: true*/ process.cwd(), relativeFilePath);
     const stats = fs.statSync(fullPath);
     return stats.mtime;
   } catch {

@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LightboxItem } from "@/data/types";
+import {
+  encodeStaticAssetUrl,
+  getOptimizedSlideshowUrl,
+  normalizeLocalAssetPath,
+} from "@/lib/imageUrls";
+
+export { encodeStaticAssetUrl, getOptimizedSlideshowUrl, normalizeLocalAssetPath };
 
 export interface GalleryLightboxProps {
   isOpen: boolean;
@@ -10,46 +17,6 @@ export interface GalleryLightboxProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
-}
-
-/**
- * Normalizes a local `/images/...` path to decoded raw segments so we never double-encode.
- */
-export function normalizeLocalAssetPath(src: string): string {
-  if (!src || !src.startsWith("/")) return src;
-  return src
-    .split("/")
-    .map((segment, idx) => {
-      if (idx === 0 || !segment) return "";
-      try {
-        return decodeURIComponent(segment);
-      } catch {
-        return segment;
-      }
-    })
-    .join("/");
-}
-
-/**
- * Strictly RFC-3986 percent-encodes each path segment (spaces, double spaces, commas, accented UTF-8).
- */
-export function encodeStaticAssetUrl(src: string): string {
-  if (!src || !src.startsWith("/") || src.startsWith("/_next/")) return src;
-  const normalized = normalizeLocalAssetPath(src);
-  return normalized
-    .split("/")
-    .map((segment, idx) => (idx === 0 ? "" : encodeURIComponent(segment)))
-    .join("/");
-}
-
-/**
- * Returns the Next.js WebP-optimized slideshow URL for fast delivery (shrinks 1.7MB PNGs to ~115KB),
- * matching configured `deviceSizes` (1200) and default quality (75).
- */
-export function getOptimizedSlideshowUrl(src: string): string {
-  if (!src || !src.startsWith("/") || src.startsWith("/_next/")) return src;
-  const normalized = normalizeLocalAssetPath(src);
-  return `/_next/image?url=${encodeURIComponent(normalized)}&w=1200&q=75`;
 }
 
 function renderFormattedCaption(text: string) {

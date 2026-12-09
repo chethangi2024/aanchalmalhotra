@@ -30,7 +30,7 @@ export default function VisualArtAndResearchPage() {
 
           {/* Understated Image-Led Project Index (Inspired by Edmund de Waal's "Making") */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
-            {visualArtProjects.map((project) => (
+            {visualArtProjects.map((project, idx) => (
               <Link
                 key={project.id}
                 href={project.href}
@@ -42,7 +42,9 @@ export default function VisualArtAndResearchPage() {
                     src={project.image}
                     alt={project.title}
                     fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
+                    priority={idx === 0}
+                    loading="eager"
+                    sizes="(max-width: 768px) 90vw, 33vw"
                     className="object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                   />
                 </div>

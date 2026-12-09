@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { registerGSAP } from "@/lib/animations";
-import { gsap } from "gsap";
+import { useEffect, useState, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { LightboxItem } from "@/data/types";
-import GalleryLightbox from "@/components/ui/GalleryLightbox";
 import RemnantsReadingGuide from "@/components/books/RemnantsReadingGuide";
 
+const GalleryLightbox = dynamic(() => import("@/components/ui/GalleryLightbox"), {
+  ssr: false,
+});
+
 export default function ReadingGuidePageClient() {
-  const containerRef = useRef<HTMLDivElement>(null);
   const [activeLightboxItem, setActiveLightboxItem] = useState<{
     items: LightboxItem[];
     index: number;
@@ -62,42 +63,8 @@ export default function ReadingGuidePageClient() {
     });
   }, []);
 
-  useEffect(() => {
-    registerGSAP();
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion || !containerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>(".book-reveal-section");
-      items.forEach((item) => {
-        gsap.fromTo(
-          item,
-          { opacity: 0, y: 16 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: item,
-              start: "top 88%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
     <div
-      ref={containerRef}
       className="w-full bg-[#FAF8F5] pt-6 sm:pt-8 md:pt-10 pb-20 md:pb-28"
     >
       <div className="editorial-container">

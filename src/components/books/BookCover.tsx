@@ -32,8 +32,9 @@ export default function BookCover({
             src={book.coverImage}
             alt={book.coverAlt || `Front cover of ${book.title}`}
             fill
-            sizes="(max-width: 640px) 70vw, (max-width: 1024px) 25vw, 260px"
+            sizes="(max-width: 640px) 260px, (max-width: 1024px) 295px, 325px"
             priority={priority}
+            fetchPriority={priority ? "high" : "auto"}
             className="object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
           />
           {/* Subtle archival tactile overlay */}

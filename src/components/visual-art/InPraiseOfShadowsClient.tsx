@@ -1,19 +1,27 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { inPraiseOfShadowsSlides } from "@/data/visualArtData";
-import GalleryLightbox from "@/components/ui/GalleryLightbox";
 import { LightboxItem } from "@/data/types";
+
+const GalleryLightbox = dynamic(() => import("@/components/ui/GalleryLightbox"), {
+  ssr: false,
+});
 
 export default function InPraiseOfShadowsClient() {
   const [activeLightboxIndex, setActiveLightboxIndex] = useState<number | null>(null);
 
-  const lightboxItems: LightboxItem[] = inPraiseOfShadowsSlides.map((slide) => ({
-    src: slide.image,
-    alt: slide.alt || slide.title,
-    caption: `*In Praise of Shadows* after Jun'ichirō Tanizaki, 2014`,
-  }));
+  const lightboxItems: LightboxItem[] = useMemo(
+    () =>
+      inPraiseOfShadowsSlides.map((slide) => ({
+        src: slide.image,
+        alt: slide.alt || slide.title,
+        caption: `*In Praise of Shadows* after Jun'ichirō Tanizaki, 2014`,
+      })),
+    []
+  );
 
   const handleOpenLightbox = (index: number) => {
     setActiveLightboxIndex(index);
@@ -73,7 +81,8 @@ export default function InPraiseOfShadowsClient() {
                         fill
                         sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
                         className="object-contain"
-                        priority={idx <= 1}
+                        priority={idx === 0}
+                        loading="eager"
                       />
                     </div>
                   </button>

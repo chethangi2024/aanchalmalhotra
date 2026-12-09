@@ -33,7 +33,7 @@ export default function AuthorWorkspaceSection({
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 78%",
+          start: "top 96%",
           toggleActions: "play none none none",
         },
       });
@@ -43,12 +43,12 @@ export default function AuthorWorkspaceSection({
         workspaceColRef.current,
         {
           opacity: 0,
-          y: 28,
+          y: 12,
         },
         {
           opacity: 1,
           y: 0,
-          duration: 1.0,
+          duration: 0.45,
           ease: "power2.out",
         }
       );
@@ -58,16 +58,16 @@ export default function AuthorWorkspaceSection({
         ".bio-text-element",
         {
           opacity: 0,
-          y: 20,
+          y: 10,
         },
         {
           opacity: 1,
           y: 0,
-          duration: 1.0,
-          stagger: 0.12,
+          duration: 0.45,
+          stagger: 0.06,
           ease: "power2.out",
         },
-        "-=0.8"
+        "-=0.35"
       );
 
       // Author portrait reveal (Col 3)
@@ -75,15 +75,15 @@ export default function AuthorWorkspaceSection({
         portraitColRef.current,
         {
           opacity: 0,
-          y: 28,
+          y: 12,
         },
         {
           opacity: 1,
           y: 0,
-          duration: 1.0,
+          duration: 0.45,
           ease: "power2.out",
         },
-        "-=0.8"
+        "-=0.35"
       );
     }, sectionRef);
 
@@ -117,8 +117,8 @@ export default function AuthorWorkspaceSection({
                 src={data.workspaceImage.src}
                 alt={data.workspaceImage.alt}
                 fill
-                sizes="(max-width: 768px) 80vw, 310px"
-                priority={false}
+                sizes="(max-width: 640px) 260px, (max-width: 1024px) 290px, 305px"
+                loading="lazy"
                 className="object-cover object-center transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.015]"
               />
             </div>
@@ -183,7 +183,7 @@ export default function AuthorWorkspaceSection({
                 src={data.authorPortrait.src}
                 alt={data.authorPortrait.alt}
                 fill
-                sizes="(max-width: 768px) 80vw, 310px"
+                sizes="(max-width: 640px) 260px, (max-width: 1024px) 290px, 305px"
                 loading="lazy"
                 className="object-cover object-top transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.015]"
               />

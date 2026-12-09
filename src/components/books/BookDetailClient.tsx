@@ -3,10 +3,14 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Book, LightboxItem } from "@/data/types";
 import { registerGSAP } from "@/lib/animations";
 import { gsap } from "gsap";
-import GalleryLightbox from "@/components/ui/GalleryLightbox";
+
+const GalleryLightbox = dynamic(() => import("@/components/ui/GalleryLightbox"), {
+  ssr: false,
+});
 
 interface BookDetailClientProps {
   book: Book;
@@ -97,19 +101,23 @@ export default function BookDetailClient({ book }: BookDetailClientProps) {
     if (prefersReducedMotion || !containerRef.current) return;
 
     const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>(".book-reveal-section");
+      // Keep above-the-fold .book-opening-section immediately visible for fast LCP;
+      // animate only lower sections with snappy ScrollTrigger reveals.
+      const items = gsap.utils.toArray<HTMLElement>(
+        ".book-reveal-section:not(.book-opening-section)"
+      );
       items.forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0, y: 16 },
+          { opacity: 0, y: 10 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
+            duration: 0.35,
             ease: "power2.out",
             scrollTrigger: {
               trigger: item,
-              start: "top 95%",
+              start: "top 96%",
               toggleActions: "play none none none",
             },
           }
@@ -209,6 +217,7 @@ export default function BookDetailClient({ book }: BookDetailClientProps) {
                       width={coverDim.width}
                       height={coverDim.height}
                       priority
+                      fetchPriority="high"
                       sizes="(max-width: 640px) 300px, (max-width: 1024px) 315px, 375px"
                       className="w-full h-auto block object-contain"
                     />

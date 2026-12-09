@@ -2,12 +2,17 @@
 
 import { useState, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import type { GallerySlide } from "@/data/visualArtData";
-import GalleryLightbox, {
+import {
   encodeStaticAssetUrl,
   getOptimizedSlideshowUrl,
-} from "@/components/ui/GalleryLightbox";
+} from "@/lib/imageUrls";
 import { LightboxItem } from "@/data/types";
+
+const GalleryLightbox = dynamic(() => import("@/components/ui/GalleryLightbox"), {
+  ssr: false,
+});
 
 interface EverlastingThingsClientProps {
   slides: GallerySlide[];
@@ -108,9 +113,7 @@ export default function EverlastingThingsClient({
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 items-start">
               {slides.map((slide, idx) => {
                 const useStaticFallback = Boolean(thumbFallbackMap[slide.id]);
-                const thumbSrc = useStaticFallback
-                  ? encodeStaticAssetUrl(slide.image)
-                  : slide.image;
+                const thumbSrc = encodeStaticAssetUrl(slide.image);
                 const isAboveFold = idx < 12;
 
                 return (

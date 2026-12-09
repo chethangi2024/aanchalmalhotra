@@ -35,7 +35,7 @@ export default function BooksPage() {
 
           {/* Books Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 xl:gap-12">
-            {books.map((book) => (
+            {books.map((book, idx) => (
               <div
                 key={book.id}
                 className="group flex flex-col sm:flex-row gap-6 p-6 rounded-xs bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] hover:border-[var(--color-border)] transition-all duration-300 shadow-[0_4px_16px_rgba(28,27,26,0.03)]"
@@ -48,6 +48,8 @@ export default function BooksPage() {
                     src={book.coverImage}
                     alt={book.coverAlt || book.title}
                     fill
+                    priority={idx === 0}
+                    loading={idx < 2 ? "eager" : "lazy"}
                     sizes="(max-width: 640px) 140px, 150px"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />

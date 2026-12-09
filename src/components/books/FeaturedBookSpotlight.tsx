@@ -35,7 +35,7 @@ export default function FeaturedBookSpotlight({
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 78%",
+          start: "top 96%",
           toggleActions: "play none none none",
         },
       });
@@ -45,12 +45,12 @@ export default function FeaturedBookSpotlight({
         imageContainerRef.current,
         {
           opacity: 0,
-          y: 24,
+          y: 12,
         },
         {
           opacity: 1,
           y: 0,
-          duration: 1.0,
+          duration: 0.45,
           ease: "power2.out",
         }
       );
@@ -60,16 +60,16 @@ export default function FeaturedBookSpotlight({
         ".spotlight-text-reveal",
         {
           opacity: 0,
-          y: 20,
+          y: 10,
         },
         {
           opacity: 1,
           y: 0,
-          duration: 1.0,
-          stagger: 0.12,
+          duration: 0.45,
+          stagger: 0.06,
           ease: "power2.out",
         },
-        "-=0.8"
+        "-=0.35"
       );
     }, sectionRef);
 
@@ -98,7 +98,7 @@ export default function FeaturedBookSpotlight({
                   src={details?.coverImage || book.coverImage}
                   alt={book.coverAlt || `Cover artwork for ${book.title}`}
                   fill
-                  sizes="(max-width: 768px) 80vw, 340px"
+                  sizes="(max-width: 640px) 280px, (max-width: 768px) 320px, 340px"
                   loading="lazy"
                   className="object-cover object-center"
                 />

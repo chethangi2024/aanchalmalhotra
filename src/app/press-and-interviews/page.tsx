@@ -1,8 +1,10 @@
-"use client";
+import type { Metadata } from "next";
 
-import { useEffect, useRef } from "react";
-import { registerGSAP } from "@/lib/animations";
-import { gsap } from "gsap";
+export const metadata: Metadata = {
+  title: "Press & Interviews | Aanchal Malhotra",
+  description:
+    "Selected interviews, podcasts, videos, and press features with oral historian and author Aanchal Malhotra.",
+};
 
 interface PressEntry {
   title: string;
@@ -91,44 +93,6 @@ const otherEntries: PressEntry[] = [
 ];
 
 export default function PressAndInterviewsPage() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    registerGSAP();
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion || !containerRef.current) return;
-
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>(".press-reveal-item");
-      items.forEach((item) => {
-        gsap.fromTo(
-          item,
-          {
-            opacity: 0,
-            y: 14,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: item,
-              start: "top 92%",
-              toggleActions: "play none none none",
-            },
-          }
-        );
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
-
   const renderEntry = (item: PressEntry, idx: number) => {
     return (
       <p
@@ -165,7 +129,6 @@ export default function PressAndInterviewsPage() {
 
   return (
     <div
-      ref={containerRef}
       className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]"
     >
       <div className="editorial-container">

@@ -24,25 +24,8 @@ export default function BookLanding({ books }: BookLandingProps) {
     if (prefersReducedMotion || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Scroll-triggered subtle entry reveal for the landing book covers
-      gsap.fromTo(
-        ".book-landing-item",
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1.0,
-          stagger: 0.15,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 85%",
-            toggleActions: "play none none none",
-          },
-        }
-      );
-
-      // Subtle parallax/depth drift as visitor scrolls down
+      // Keep above-the-fold hero covers immediately visible for fast LCP;
+      // preserve subtle scroll-linked parallax depth drift as visitor scrolls down
       gsap.to(".book-landing-item-0", {
         y: -15,
         ease: "none",
