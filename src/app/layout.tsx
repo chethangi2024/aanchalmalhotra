@@ -61,6 +61,9 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icon.png",
   },
+  verification: {
+    google: "DXdiqWzTMGalj5N-JiJu-eND4uB5yK5V-FIRQ79VL5E",
+  },
 };
 
 export default function RootLayout({
