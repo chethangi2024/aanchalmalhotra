@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import JsonLd from "@/components/seo/JsonLd";
+import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "About | Aanchal Malhotra",
   description:
-    "Biography of Aanchal Malhotra, oral historian and author based in New Delhi, India.",
-};
+    "Biography of Aanchal Malhotra, oral historian and author based in New Delhi, India, co-founder of the Museum of Material Memory.",
+  path: "/about",
+  type: "profile",
+});
 
 export default function AboutPage() {
   return (
     <div className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]">
+      <JsonLd
+        data={getBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
       <div className="editorial-container">
         <div className="w-full font-[family-name:var(--font-serif-body)]">
           {/* Centered, Uppercase, Letter-spaced ABOUT Heading matching CONTACT heading */}

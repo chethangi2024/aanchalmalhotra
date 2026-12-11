@@ -4,8 +4,6 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AuthorHomepageConfig } from "@/data/authorHomepage";
-import { registerGSAP } from "@/lib/animations";
-import { gsap } from "gsap";
 
 interface AuthorWorkspaceSectionProps {
   data: AuthorHomepageConfig;
@@ -20,74 +18,83 @@ export default function AuthorWorkspaceSection({
   const portraitColRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    registerGSAP();
-
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      // Coordinated ScrollTrigger timeline for visual rhythm
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 96%",
-          toggleActions: "play none none none",
-        },
-      });
+    let cancelled = false;
+    let ctx: { revert: () => void } | undefined;
 
-      // Workspace image reveal (Col 1)
-      tl.fromTo(
-        workspaceColRef.current,
-        {
-          opacity: 0,
-          y: 12,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: "power2.out",
-        }
-      );
+    import("@/lib/animations").then(({ registerGSAP, gsap }) => {
+      if (cancelled || !sectionRef.current) return;
+      registerGSAP();
 
-      // Biography text elements reveal (Col 2)
-      tl.fromTo(
-        ".bio-text-element",
-        {
-          opacity: 0,
-          y: 10,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          stagger: 0.06,
-          ease: "power2.out",
-        },
-        "-=0.35"
-      );
+      ctx = gsap.context(() => {
+        // Coordinated ScrollTrigger timeline for visual rhythm
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 96%",
+            toggleActions: "play none none none",
+          },
+        });
 
-      // Author portrait reveal (Col 3)
-      tl.fromTo(
-        portraitColRef.current,
-        {
-          opacity: 0,
-          y: 12,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: "power2.out",
-        },
-        "-=0.35"
-      );
-    }, sectionRef);
+        // Workspace image reveal (Col 1)
+        tl.fromTo(
+          workspaceColRef.current,
+          {
+            opacity: 0,
+            y: 12,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            ease: "power2.out",
+          }
+        );
 
-    return () => ctx.revert();
+        // Biography text elements reveal (Col 2)
+        tl.fromTo(
+          ".bio-text-element",
+          {
+            opacity: 0,
+            y: 10,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            stagger: 0.06,
+            ease: "power2.out",
+          },
+          "-=0.35"
+        );
+
+        // Author portrait reveal (Col 3)
+        tl.fromTo(
+          portraitColRef.current,
+          {
+            opacity: 0,
+            y: 12,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            ease: "power2.out",
+          },
+          "-=0.35"
+        );
+      }, sectionRef);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   const scrollToTop = () => {

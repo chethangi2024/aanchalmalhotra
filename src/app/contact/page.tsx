@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
+import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Contact | Aanchal Malhotra",
   description:
     "Contact information for interviews, publicity, rights, and signed books for Aanchal Malhotra.",
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (
     <div className="w-full min-h-[calc(100vh-var(--header-height)-180px)] bg-[#FAF8F5] pt-10 md:pt-14 pb-20 md:pb-28">
+      <JsonLd
+        data={getBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
       <div className="editorial-container">
         <div className="w-full font-[family-name:var(--font-serif-body)]">
           {/* Centered, Uppercase, Letter-spaced CONTACT Heading matching other pages */}

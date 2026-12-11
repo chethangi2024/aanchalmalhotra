@@ -2,18 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { getAllBooks } from "@/data/books";
+import JsonLd from "@/components/seo/JsonLd";
+import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Books | Aanchal Malhotra",
   description:
-    "Explore the published and forthcoming works by oral historian and writer Aanchal Malhotra.",
-};
+    "Explore the published and forthcoming non-fiction, fiction, and oral history books by Aanchal Malhotra.",
+  path: "/books",
+});
 
 export default function BooksPage() {
   const books = getAllBooks();
 
   return (
     <div className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]">
+      <JsonLd
+        data={getBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Books", path: "/books" },
+        ])}
+      />
       <div className="editorial-container">
         <div className="w-full font-[family-name:var(--font-serif-body)]">
           {/* Header */}

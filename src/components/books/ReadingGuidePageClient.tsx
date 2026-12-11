@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { LightboxItem } from "@/data/types";
 import RemnantsReadingGuide from "@/components/books/RemnantsReadingGuide";
 
@@ -75,6 +76,20 @@ export default function ReadingGuidePageClient() {
               setActiveLightboxItem({ items, index })
             }
           />
+          <div className="mt-14 pt-6 border-t border-[var(--color-border-subtle)] flex flex-wrap items-center justify-between gap-4 text-[15px] text-[var(--color-text-secondary)]">
+            <Link
+              href="/books/remnants-of-a-separation"
+              className="hover:text-[var(--color-accent-mustard)] transition-colors"
+            >
+              &larr; Back to Remnants of a Separation
+            </Link>
+            <Link
+              href="/visual-art-and-research"
+              className="hover:text-[var(--color-accent-mustard)] transition-colors"
+            >
+              Visual Art &amp; Research &rarr;
+            </Link>
+          </div>
         </div>
       </div>
 

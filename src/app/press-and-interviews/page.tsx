@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
+import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Press & Interviews | Aanchal Malhotra",
   description:
     "Selected interviews, podcasts, videos, and press features with oral historian and author Aanchal Malhotra.",
-};
+  path: "/press-and-interviews",
+});
 
 interface PressEntry {
   title: string;
@@ -131,6 +134,12 @@ export default function PressAndInterviewsPage() {
     <div
       className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]"
     >
+      <JsonLd
+        data={getBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Press & Interviews", path: "/press-and-interviews" },
+        ])}
+      />
       <div className="editorial-container">
         <div className="w-full text-left font-[family-name:var(--font-serif-body)]">
           {/* Main Editorial Page Heading - Consistent with other pages (e.g. ABOUT, CONTACT) */}

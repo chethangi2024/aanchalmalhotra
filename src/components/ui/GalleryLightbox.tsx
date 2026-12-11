@@ -115,14 +115,12 @@ export default function GalleryLightbox({
     };
   }, [isOpen, items.length, onClose, onPrev, onNext]);
 
-  // Bidirectional sliding-window preloader (±4 slides, prioritized nearest-first) with persistent ref retention
+  // Bidirectional sliding-window preloader (±1 immediate, ±2..3 staggered) with persistent ref retention
   useEffect(() => {
     if (!isOpen || items.length <= 1 || typeof window === "undefined") return;
 
     const cache = preloadCacheRef.current;
-    const offsets = [1, -1, 2, -2, 3, -3, 4, -4];
-
-    offsets.forEach((offset) => {
+    const preloadAtOffset = (offset: number) => {
       const idx = (safeIndex + offset + items.length * 4) % items.length;
       const rawSrc = items[idx]?.src;
       if (!rawSrc) return;
@@ -154,7 +152,14 @@ export default function GalleryLightbox({
       };
       preloadImg.src = targetUrl;
       cache.set(targetUrl, preloadImg);
-    });
+    };
+
+    [1, -1].forEach(preloadAtOffset);
+    const timer = window.setTimeout(() => {
+      [2, -2, 3, -3].forEach(preloadAtOffset);
+    }, 150);
+
+    return () => window.clearTimeout(timer);
   }, [isOpen, safeIndex, items, fallbackStageBySrc, resolveSlideUrl, markUrlLoaded]);
 
   if (!isOpen || items.length === 0 || !currentItem) return null;

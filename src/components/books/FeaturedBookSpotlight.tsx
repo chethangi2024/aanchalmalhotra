@@ -5,8 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Book } from "@/data/types";
 import { FeaturedHomepageSection } from "@/data/featuredBook";
-import { registerGSAP } from "@/lib/animations";
-import { gsap } from "gsap";
 
 interface FeaturedBookSpotlightProps {
   book: Book;
@@ -22,58 +20,67 @@ export default function FeaturedBookSpotlight({
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    registerGSAP();
-
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      // Gentle editorial entrance timeline coordinated with ScrollTrigger
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 96%",
-          toggleActions: "play none none none",
-        },
-      });
+    let cancelled = false;
+    let ctx: { revert: () => void } | undefined;
 
-      // 1. Image container fade & subtle float reveal
-      tl.fromTo(
-        imageContainerRef.current,
-        {
-          opacity: 0,
-          y: 12,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          ease: "power2.out",
-        }
-      );
+    import("@/lib/animations").then(({ registerGSAP, gsap }) => {
+      if (cancelled || !sectionRef.current) return;
+      registerGSAP();
 
-      // 2. Editorial text elements reveal with quiet stagger
-      tl.fromTo(
-        ".spotlight-text-reveal",
-        {
-          opacity: 0,
-          y: 10,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.45,
-          stagger: 0.06,
-          ease: "power2.out",
-        },
-        "-=0.35"
-      );
-    }, sectionRef);
+      ctx = gsap.context(() => {
+        // Gentle editorial entrance timeline coordinated with ScrollTrigger
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 96%",
+            toggleActions: "play none none none",
+          },
+        });
 
-    return () => ctx.revert();
+        // 1. Image container fade & subtle float reveal
+        tl.fromTo(
+          imageContainerRef.current,
+          {
+            opacity: 0,
+            y: 12,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            ease: "power2.out",
+          }
+        );
+
+        // 2. Editorial text elements reveal with quiet stagger
+        tl.fromTo(
+          ".spotlight-text-reveal",
+          {
+            opacity: 0,
+            y: 10,
+          },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            stagger: 0.06,
+            ease: "power2.out",
+          },
+          "-=0.35"
+        );
+      }, sectionRef);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

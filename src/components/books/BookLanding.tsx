@@ -3,8 +3,6 @@
 import { useEffect, useRef } from "react";
 import { Book } from "@/data/types";
 import BookCover from "./BookCover";
-import { registerGSAP } from "@/lib/animations";
-import { gsap } from "gsap";
 
 interface BookLandingProps {
   books: Book[];
@@ -15,52 +13,61 @@ export default function BookLanding({ books }: BookLandingProps) {
   const cardsContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    registerGSAP();
-
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
     if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      // Keep above-the-fold hero covers immediately visible for fast LCP;
-      // preserve subtle scroll-linked parallax depth drift as visitor scrolls down
-      gsap.to(".book-landing-item-0", {
-        y: -15,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
+    let cancelled = false;
+    let ctx: { revert: () => void } | undefined;
 
-      gsap.to(".book-landing-item-1", {
-        y: -8,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
+    import("@/lib/animations").then(({ registerGSAP, gsap }) => {
+      if (cancelled || !sectionRef.current) return;
+      registerGSAP();
 
-      gsap.to(".book-landing-item-2", {
-        y: -18,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-    }, sectionRef);
+      ctx = gsap.context(() => {
+        // Keep above-the-fold hero covers immediately visible for fast LCP;
+        // preserve subtle scroll-linked parallax depth drift as visitor scrolls down
+        gsap.to(".book-landing-item-0", {
+          y: -15,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
 
-    return () => ctx.revert();
+        gsap.to(".book-landing-item-1", {
+          y: -8,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+
+        gsap.to(".book-landing-item-2", {
+          y: -18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+      }, sectionRef);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, []);
 
   return (

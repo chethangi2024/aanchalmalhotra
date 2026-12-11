@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import JsonLd from "@/components/seo/JsonLd";
+import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Privacy Policy | Aanchal Malhotra",
   description:
     "Privacy Policy for the official website of oral historian and author Aanchal Malhotra.",
-};
+  path: "/privacy-policy",
+});
 
 export default function PrivacyPolicyPage() {
   return (
     <div className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]">
+      <JsonLd
+        data={getBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Privacy Policy", path: "/privacy-policy" },
+        ])}
+      />
       <div className="editorial-container">
         <article className="w-full max-w-[720px] mx-auto font-[family-name:var(--font-serif-body)] text-[17px] leading-[24.2px] text-[#000000] font-normal [font-variant-numeric:oldstyle-nums]">
           {/* Page Header */}

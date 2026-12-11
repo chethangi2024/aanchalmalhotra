@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { GallerySlide } from "@/data/visualArtData";
 import {
@@ -114,7 +115,7 @@ export default function EverlastingThingsClient({
               {slides.map((slide, idx) => {
                 const useStaticFallback = Boolean(thumbFallbackMap[slide.id]);
                 const thumbSrc = encodeStaticAssetUrl(slide.image);
-                const isAboveFold = idx < 12;
+                const isAboveFold = idx < 4;
 
                 return (
                   <div key={slide.id} className="flex flex-col items-center text-center w-full">
@@ -148,7 +149,9 @@ export default function EverlastingThingsClient({
                                 sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
                                 className="object-contain"
                                 loading={isAboveFold ? "eager" : "lazy"}
-                                fetchPriority={idx < 8 ? "high" : "auto"}
+                                decoding="async"
+                                quality={75}
+                                fetchPriority={idx < 2 ? "high" : "auto"}
                                 onError={() => handleThumbError(slide.id)}
                               />
                             </div>
@@ -162,7 +165,9 @@ export default function EverlastingThingsClient({
                             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 25vw, 200px"
                             className="object-contain"
                             loading={isAboveFold ? "eager" : "lazy"}
-                            fetchPriority={idx < 8 ? "high" : "auto"}
+                            decoding="async"
+                            quality={75}
+                            fetchPriority={idx < 2 ? "high" : "auto"}
                             onError={() => handleThumbError(slide.id)}
                           />
                         )}
@@ -250,6 +255,20 @@ export default function EverlastingThingsClient({
                   I wrote large sections of the book by hand, and included here are glimpses of that process -{" "}
                   notebooks, illustrations, research outlines, and marked-up manuscripts. <em className="italic">The Book of Everlasting Things</em> may have begun with my mother’s memory of scent, but I could not have known where it would eventually lead me: across history, beyond partition lines, on the other side of oceans, and deep into memory. This Guide is but a record of that journey.
                 </p>
+              </div>
+              <div className="mt-10 pt-6 border-t border-[var(--color-border-subtle)] flex flex-wrap items-center justify-between gap-4 text-[15px] text-[var(--color-text-secondary)]">
+                <Link
+                  href="/books/the-book-of-everlasting-things"
+                  className="hover:text-[var(--color-accent-mustard)] transition-colors"
+                >
+                  &larr; Explore The Book of Everlasting Things
+                </Link>
+                <Link
+                  href="/visual-art-and-research"
+                  className="hover:text-[var(--color-accent-mustard)] transition-colors"
+                >
+                  All Visual Art &amp; Research &rarr;
+                </Link>
               </div>
             </div>
           </div>

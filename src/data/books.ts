@@ -58,7 +58,7 @@ export const booksData: Book[] = [
       {
         src: "/images/books/bahrisons-gallery/01-gulyani-family-kingsway-camp-1948.jpg",
         caption: "Guliani family in Kingsway Camp, 1948",
-        alt: "Gulyani family in Kingsway Camp, 1948",
+        alt: "Guliani family in Kingsway Camp, 1948",
       },
       {
         src: "/images/books/bahrisons-gallery/02-bahri-family-kingsway-camp-1948.jpg",
@@ -73,7 +73,7 @@ export const booksData: Book[] = [
       {
         src: "/images/books/bahrisons-gallery/04-young-bhag-gulyani.jpg",
         caption: "Young Bhag Guliani",
-        alt: "Young Bhag Gulyani portrait",
+        alt: "Young Bhag Guliani portrait",
       },
       {
         src: "/images/books/bahrisons-gallery/05-balraj-matriculation-certificate-1944.jpg",

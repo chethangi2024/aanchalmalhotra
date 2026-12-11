@@ -2,16 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { visualArtProjects } from "@/data/visualArtData";
+import JsonLd from "@/components/seo/JsonLd";
+import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Visual Art & Research | Aanchal Malhotra",
   description:
     "Visual art, printmaking, material memory archives, and research projects by Aanchal Malhotra.",
-};
+  path: "/visual-art-and-research",
+});
 
 export default function VisualArtAndResearchPage() {
   return (
     <div className="w-full pt-10 md:pt-14 pb-20 md:pb-28 bg-[var(--color-bg)]">
+      <JsonLd
+        data={getBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Visual Art & Research", path: "/visual-art-and-research" },
+        ])}
+      />
       <div className="editorial-container">
         <div className="w-full font-[family-name:var(--font-serif-body)]">
           {/* Header */}

@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { inPraiseOfShadowsSlides } from "@/data/visualArtData";
 import { LightboxItem } from "@/data/types";
@@ -124,6 +125,14 @@ export default function InPraiseOfShadowsClient() {
                   This series was created as a part Val David&apos;s Atelier de l&apos;île&apos;s{" "}
                   <em className="italic">Residency for Artists Early in Their Career</em>
                 </p>
+              </div>
+              <div className="mt-10 pt-6 border-t border-[var(--color-border-subtle)] text-[15px] text-[var(--color-text-secondary)]">
+                <Link
+                  href="/visual-art-and-research"
+                  className="hover:text-[var(--color-accent-mustard)] transition-colors"
+                >
+                  &larr; Back to Visual Art &amp; Research
+                </Link>
               </div>
             </div>
           </div>
