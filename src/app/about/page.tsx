@@ -95,7 +95,7 @@ export default function AboutPage() {
 
                   {/* Paragraph 3 */}
                   <p className="m-0">
-                    Her work has won the Council for Museum Anthropology Book Award and been shortlisted for the British Academy Book Prize and Sahitya Akademi Yuva Puraskar, among other honours. She is currently working on a children&apos;s book about Partition (forthcoming, 2027) and editing an anthology on field research across South Asia (forthcoming, 2028).
+                    Her work has won the Council for Museum Anthropology Book Award and been shortlisted for the British Academy Book Prize and Sahitya Akademi Yuva Puraskar, among other honours.
                   </p>
 
                   {/* Paragraph 4 */}
