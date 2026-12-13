@@ -129,16 +129,18 @@ export default function Header() {
     }, 150);
   };
 
+  const isFadedOut = isScrolled && !isMobileMenuOpen;
+
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-50 w-full py-6 md:py-8 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
-        isScrolled
-          ? "bg-[var(--color-bg)]/95 backdrop-blur-md border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
-          : "bg-[var(--color-bg)] border-transparent"
-      }`}
+      className="relative z-50 w-full py-6 md:py-8 bg-[var(--color-bg)] border-b border-transparent"
     >
-      <div className="editorial-container flex items-center justify-between">
+      <div
+        className={`editorial-container flex items-center justify-between transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+          isFadedOut ? "opacity-0 pointer-events-none" : "opacity-100"
+        }`}
+      >
         {/* Site Identity / Refined Editorial Wordmark - Visually comparable to navigation */}
         <Link
           href="/"
