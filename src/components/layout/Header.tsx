@@ -16,19 +16,42 @@ export default function Header() {
   const dropdownTimerRef = useRef<NodeJS.Timeout | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const isScrolledRef = useRef(false);
 
   // Initialize navigation items
   useEffect(() => {
     setNavItems(getNavItems());
   }, []);
 
-  // Handle subtle scroll styling
+  // Handle subtle scroll styling without layout shifts or rapid state toggling
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    let rafId: number | null = null;
+
+    const updateScrollState = () => {
+      rafId = null;
+      const y = window.scrollY;
+      // Hysteresis prevents rapid flipping near the threshold
+      const next = isScrolledRef.current ? y > 8 : y > 24;
+      if (next !== isScrolledRef.current) {
+        isScrolledRef.current = next;
+        setIsScrolled(next);
+      }
     };
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateScrollState);
+      }
+    };
+
+    updateScrollState();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   // Close menus on route change
@@ -109,10 +132,10 @@ export default function Header() {
   return (
     <header
       ref={headerRef}
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+      className={`sticky top-0 z-50 w-full py-6 md:py-8 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
         isScrolled
-          ? "bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-border-subtle)] py-4 shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
-          : "bg-[var(--color-bg)] py-6 md:py-8 border-b border-transparent"
+          ? "bg-[var(--color-bg)]/95 backdrop-blur-md border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(0,0,0,0.02)]"
+          : "bg-[var(--color-bg)] border-transparent"
       }`}
     >
       <div className="editorial-container flex items-center justify-between">
