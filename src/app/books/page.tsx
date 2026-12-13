@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getAllBooks } from "@/data/books";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -43,10 +44,12 @@ export default function BooksPage() {
           </div>
 
           {/* Books Grid */}
+          <SectionReveal staggerSelector="[data-reveal-item]">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 xl:gap-12">
             {books.map((book, idx) => (
               <div
                 key={book.id}
+                data-reveal-item
                 className="group flex flex-col sm:flex-row gap-6 p-6 rounded-xs bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)] hover:border-[var(--color-border)] transition-all duration-300 shadow-[0_4px_16px_rgba(28,27,26,0.03)]"
               >
                 <Link
@@ -107,6 +110,7 @@ export default function BooksPage() {
               </div>
             ))}
           </div>
+          </SectionReveal>
         </div>
       </div>
     </div>

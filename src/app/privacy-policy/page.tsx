@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -43,7 +44,7 @@ export default function PrivacyPolicyPage() {
             style={{ textAlign: "justify", textAlignLast: "left" }}
           >
             {/* 1. Introduction and Scope */}
-            <section aria-labelledby="pp-introduction">
+            <SectionReveal><section aria-labelledby="pp-introduction">
               <h2
                 id="pp-introduction"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -59,10 +60,10 @@ export default function PrivacyPolicyPage() {
                   This website serves as an informational literary and cultural archive presenting published and forthcoming books, essays, interviews, visual art, and archival research. It is designed to respect visitor privacy and operate with minimal data processing, in alignment with India&apos;s Digital Personal Data Protection Act, 2023 (DPDP Act) and applicable rules.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 2. Information Collected */}
-            <section aria-labelledby="pp-information-collected">
+            <SectionReveal><section aria-labelledby="pp-information-collected">
               <h2
                 id="pp-information-collected"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -89,10 +90,10 @@ export default function PrivacyPolicyPage() {
                   page, your email address and the contents of your message are transmitted directly through your own email service provider to the respective recipient.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 3. Purpose of Processing */}
-            <section aria-labelledby="pp-purpose">
+            <SectionReveal><section aria-labelledby="pp-purpose">
               <h2
                 id="pp-purpose"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -119,10 +120,10 @@ export default function PrivacyPolicyPage() {
                   Visitor information is never sold, rented, or traded, and is not used for behavioural profiling or targeted advertising.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 4. Cookies and Analytics */}
-            <section aria-labelledby="pp-cookies-analytics">
+            <SectionReveal><section aria-labelledby="pp-cookies-analytics">
               <h2
                 id="pp-cookies-analytics"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -138,10 +139,10 @@ export default function PrivacyPolicyPage() {
                   The website does not set tracking cookies, advertising pixels, or cross-site identifiers on your device.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 5. Third-Party Services and External Links */}
-            <section aria-labelledby="pp-third-parties">
+            <SectionReveal><section aria-labelledby="pp-third-parties">
               <h2
                 id="pp-third-parties"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -157,10 +158,10 @@ export default function PrivacyPolicyPage() {
                   <strong>External Links:</strong> This website does not embed third-party social media feeds or video players directly on its pages. However, it contains outbound links to external websites and platforms, including book publishers and retailers, literary journals, news publications, podcasts, YouTube, Instagram, X (formerly Twitter), the <em>Museum of Material Memory</em>, and <em>South Asia Speaks</em>. When you follow an external link and leave this website, any information collected by that external destination is governed by the privacy policy and terms of that third-party service.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 6. Data Storage, Security and Retention */}
-            <section aria-labelledby="pp-storage-security">
+            <SectionReveal><section aria-labelledby="pp-storage-security">
               <h2
                 id="pp-storage-security"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -184,10 +185,10 @@ export default function PrivacyPolicyPage() {
                   page are handled and retained by those respective recipients in accordance with their own professional and legal practices.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 7. Applicable Privacy Rights */}
-            <section aria-labelledby="pp-rights">
+            <SectionReveal><section aria-labelledby="pp-rights">
               <h2
                 id="pp-rights"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -217,10 +218,10 @@ export default function PrivacyPolicyPage() {
                   As this website does not maintain visitor accounts or databases, requests relating to any email correspondence you have sent may be directed to the relevant contact recipient listed below.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 8. Contact Information */}
-            <section aria-labelledby="pp-contact">
+            <SectionReveal><section aria-labelledby="pp-contact">
               <h2
                 id="pp-contact"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -259,10 +260,10 @@ export default function PrivacyPolicyPage() {
                   page.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 9. Policy Updates */}
-            <section aria-labelledby="pp-updates">
+            <SectionReveal><section aria-labelledby="pp-updates">
               <h2
                 id="pp-updates"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -275,7 +276,7 @@ export default function PrivacyPolicyPage() {
                   This Privacy Policy may be updated periodically to reflect technical changes to the website or applicable legal requirements. Any updates will be published on this page together with the revised effective date.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
           </div>
         </article>
       </div>

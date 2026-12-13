@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { visualArtProjects } from "@/data/visualArtData";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -38,11 +39,13 @@ export default function VisualArtAndResearchPage() {
           </div>
 
           {/* Understated Image-Led Project Index (Inspired by Edmund de Waal's "Making") */}
+          <SectionReveal staggerSelector="[data-reveal-item]">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
             {visualArtProjects.map((project, idx) => (
               <Link
                 key={project.id}
                 href={project.href}
+                data-reveal-item
                 className="group block text-left transition-transform duration-300"
               >
                 {/* Thumbnail */}
@@ -73,6 +76,7 @@ export default function VisualArtAndResearchPage() {
               </Link>
             ))}
           </div>
+          </SectionReveal>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -43,7 +44,7 @@ export default function TermsOfUsePage() {
             style={{ textAlign: "justify", textAlignLast: "left" }}
           >
             {/* 1. Acceptance and Use of the Website */}
-            <section aria-labelledby="tou-acceptance">
+            <SectionReveal><section aria-labelledby="tou-acceptance">
               <h2
                 id="tou-acceptance"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -59,10 +60,10 @@ export default function TermsOfUsePage() {
                   This website is provided as a literary, artistic, and historical resource presenting information about Aanchal Malhotra&apos;s books, essays, oral history work, visual art, and archival research.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 2. Copyright and Intellectual Property Ownership */}
-            <section aria-labelledby="tou-copyright">
+            <SectionReveal><section aria-labelledby="tou-copyright">
               <h2
                 id="tou-copyright"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -78,10 +79,10 @@ export default function TermsOfUsePage() {
                   <strong>Third-Party, Publisher, and Archival Materials:</strong> Certain materials displayed or referenced on this website, including book cover designs, illustrations (such as cover artwork by Maryam Huq for <em>A Handful of Home</em>), international publisher editions, author portraits, family archive photographs contributed by interviewees, and historical documents or photographs credited to institutions (such as the British Library India Office Records and the National Army Museum) or individual photographers, remain the copyright and property of their respective creators, publishers, contributors, or archival repositories. No claim of ownership by Aanchal Malhotra is made over such third-party materials.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 3. Personal and Non-Commercial Usage */}
-            <section aria-labelledby="tou-personal-use">
+            <SectionReveal><section aria-labelledby="tou-personal-use">
               <h2
                 id="tou-personal-use"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -94,10 +95,10 @@ export default function TermsOfUsePage() {
                   You may access, view, and read the materials on this website solely for your personal, private, educational, or non-commercial research use. Brief quotations or references for academic citation, literary review, or journalistic commentary are permitted in accordance with statutory fair dealing provisions under applicable copyright law, provided that full and accurate attribution is given to Aanchal Malhotra and any relevant publisher or copyright holder.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 4. Restrictions on Use */}
-            <section aria-labelledby="tou-restrictions">
+            <SectionReveal><section aria-labelledby="tou-restrictions">
               <h2
                 id="tou-restrictions"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -127,10 +128,10 @@ export default function TermsOfUsePage() {
                   </li>
                 </ul>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 5. External Links and Third-Party Websites */}
-            <section aria-labelledby="tou-external-links">
+            <SectionReveal><section aria-labelledby="tou-external-links">
               <h2
                 id="tou-external-links"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -146,10 +147,10 @@ export default function TermsOfUsePage() {
                   Aanchal Malhotra does not control the technical operation, availability, or terms of third-party websites and is not responsible for the content, accuracy, or practices of external destinations. Accessing any external website is at your own discretion and subject to the terms and policies of that site.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 6. Website Availability and Limitation of Liability */}
-            <section aria-labelledby="tou-liability">
+            <SectionReveal><section aria-labelledby="tou-liability">
               <h2
                 id="tou-liability"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -165,10 +166,10 @@ export default function TermsOfUsePage() {
                   We do not guarantee that the website will always be uninterrupted, error-free, or free of technical defects. To the fullest extent permitted by applicable law, Aanchal Malhotra and her representatives shall not be liable for any direct, indirect, incidental, or consequential loss or damage arising out of or in connection with your access to, use of, or inability to use this website or any linked external site.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 7. Contact Information for Copyright and Usage Enquiries */}
-            <section aria-labelledby="tou-contact">
+            <SectionReveal><section aria-labelledby="tou-contact">
               <h2
                 id="tou-contact"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -215,10 +216,10 @@ export default function TermsOfUsePage() {
                   page for full details.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
 
             {/* 8. Applicable Laws and Jurisdiction */}
-            <section aria-labelledby="tou-governing-law">
+            <SectionReveal><section aria-labelledby="tou-governing-law">
               <h2
                 id="tou-governing-law"
                 className="font-[family-name:var(--font-serif-display)] font-normal text-[#222222] pb-2.5 mb-4 border-b border-[var(--color-border-subtle)] leading-snug text-left"
@@ -231,7 +232,7 @@ export default function TermsOfUsePage() {
                   These Terms of Use and any dispute or claim arising out of or in connection with the use of this website shall be governed by and construed in accordance with the laws of India. Any legal proceedings arising in relation to this website shall be subject to the exclusive jurisdiction of the competent courts in New Delhi, India.
                 </p>
               </div>
-            </section>
+            </section></SectionReveal>
           </div>
         </article>
       </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -42,10 +43,11 @@ export default function ContactPage() {
           />
 
           {/* Three-Column Layout Beneath the Divider - Distributed across full width of the gold divider with consistent spacing */}
+          <SectionReveal staggerSelector="[data-reveal-item]">
           <div className="w-full grid grid-cols-1 min-[1180px]:grid-cols-[1fr_minmax(345px,1.18fr)_1fr] gap-8 min-[1180px]:gap-10 items-stretch text-left text-[17px] leading-[24.2px] text-[#000000] [font-variant-numeric:oldstyle-nums] font-[family-name:var(--font-serif-body)] font-normal">
             
             {/* COLUMN 1: INTERVIEWS, PUBLICITY & SPEAKING */}
-            <div className="flex flex-col justify-between h-full min-w-0">
+            <div data-reveal-item className="flex flex-col justify-between h-full min-w-0">
               <div>
                 <h2
                   style={{
@@ -85,7 +87,7 @@ export default function ContactPage() {
             </div>
 
             {/* COLUMN 2: RIGHTS & OTHER ENQUIRIES */}
-            <div className="flex flex-col justify-between h-full min-w-0 min-[1180px]:relative min-[1180px]:left-[28px]">
+            <div data-reveal-item className="flex flex-col justify-between h-full min-w-0 min-[1180px]:relative min-[1180px]:left-[28px]">
               <div>
                 <h2
                   style={{
@@ -125,7 +127,7 @@ export default function ContactPage() {
             </div>
 
             {/* COLUMN 3: SIGNED BOOKS */}
-            <div className="flex flex-col justify-between h-full min-w-0">
+            <div data-reveal-item className="flex flex-col justify-between h-full min-w-0">
               <div>
                 <h2
                   style={{
@@ -164,6 +166,7 @@ export default function ContactPage() {
             </div>
 
           </div>
+          </SectionReveal>
         </div>
       </div>
     </div>

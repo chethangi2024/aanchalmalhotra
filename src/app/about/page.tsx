@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -37,10 +38,10 @@ export default function AboutPage() {
           </div>
 
           {/* Centred Combined Unit: Portrait on Left, Biography on Right (matching homepage second section) */}
-          <div className="w-full flex justify-center">
+          <SectionReveal staggerSelector="[data-reveal-item]" className="w-full flex justify-center">
             <div className="w-full max-w-[960px] flex flex-col md:flex-row items-center md:items-start justify-center gap-8 md:gap-10 lg:gap-12">
               {/* Left Column: Portrait preserved at current size and aspect ratio */}
-              <div className="w-full md:w-auto shrink-0 flex justify-center">
+              <div data-reveal-item className="w-full md:w-auto shrink-0 flex justify-center">
                 <div className="relative w-full max-w-[280px] sm:max-w-[300px] md:w-[305px] aspect-[3/4] overflow-hidden bg-[var(--color-bg-muted)] shadow-[0_12px_32px_rgba(28,27,26,0.06)] rounded-xs">
                   <Image
                     src="/images/author-portrait.webp"
@@ -54,7 +55,7 @@ export default function AboutPage() {
               </div>
 
               {/* Right Column: Exact Client Biography with Reference Body Typography */}
-              <div className="w-full max-w-[560px] flex flex-col justify-start text-left pt-0">
+              <div data-reveal-item className="w-full max-w-[560px] flex flex-col justify-start text-left pt-0">
                 <div className="space-y-4 text-[17px] leading-[24.2px] text-[#000000] font-[family-name:var(--font-serif-body)] font-normal [font-variant-numeric:oldstyle-nums] text-left sm:text-justify [text-align-last:left] [hyphens:none] [word-break:normal] [overflow-wrap:normal]">
                   {/* Paragraph 1 */}
                   <p className="m-0">
@@ -115,7 +116,7 @@ export default function AboutPage() {
                 </div>
               </div>
             </div>
-          </div>
+          </SectionReveal>
         </div>
       </div>
     </div>

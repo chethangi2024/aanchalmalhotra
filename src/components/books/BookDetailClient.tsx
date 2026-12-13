@@ -102,18 +102,21 @@ export default function BookDetailClient({ book }: BookDetailClientProps) {
 
     const ctx = gsap.context(() => {
       // Keep above-the-fold .book-opening-section immediately visible for fast LCP;
-      // animate only lower sections with snappy ScrollTrigger reveals.
+      // animate only lower sections with homepage-matching ScrollTrigger reveals.
       const items = gsap.utils.toArray<HTMLElement>(
         ".book-reveal-section:not(.book-opening-section)"
       );
       items.forEach((item) => {
+        if (item.getBoundingClientRect().top < window.innerHeight * 0.92) {
+          return;
+        }
         gsap.fromTo(
           item,
-          { opacity: 0, y: 10 },
+          { opacity: 0, y: 12 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.35,
+            duration: 0.45,
             ease: "power2.out",
             scrollTrigger: {
               trigger: item,

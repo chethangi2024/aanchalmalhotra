@@ -6,6 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { inPraiseOfShadowsSlides } from "@/data/visualArtData";
 import { LightboxItem } from "@/data/types";
+import SectionReveal from "@/components/ui/SectionReveal";
 
 const GalleryLightbox = dynamic(() => import("@/components/ui/GalleryLightbox"), {
   ssr: false,
@@ -92,14 +93,15 @@ export default function InPraiseOfShadowsClient() {
             </div>
 
             {/* About Section - Directly beneath gallery, non-collapsible, no arrow */}
-            <div className="mt-14 sm:mt-18 pt-8 sm:pt-10 border-t border-[var(--color-border-subtle)] text-left">
+            <SectionReveal className="mt-14 sm:mt-18 pt-8 sm:pt-10 border-t border-[var(--color-border-subtle)] text-left" staggerSelector="[data-reveal-item]">
               <h2
+                data-reveal-item
                 className="font-normal text-[#222222] m-0 mb-5 font-[family-name:var(--font-serif-display)]"
                 style={{ fontSize: "22px" }}
               >
                 About
               </h2>
-              <div className="text-[17px] leading-[26px] text-[#000000] [font-variant-numeric:oldstyle-nums] font-normal not-italic text-justify [text-align-last:left] space-y-5">
+              <div data-reveal-item className="text-[17px] leading-[26px] text-[#000000] [font-variant-numeric:oldstyle-nums] font-normal not-italic text-justify [text-align-last:left] space-y-5">
                 <p className="m-0 leading-relaxed text-left">
                   <em className="italic">In Praise of Shadows</em> after Jun&apos;ichirō Tanizaki, 2014<br />
                   Limited edition intaglio on copper<br />
@@ -126,7 +128,7 @@ export default function InPraiseOfShadowsClient() {
                   <em className="italic">Residency for Artists Early in Their Career</em>
                 </p>
               </div>
-              <div className="mt-10 pt-6 border-t border-[var(--color-border-subtle)] text-[15px] text-[var(--color-text-secondary)]">
+              <div data-reveal-item className="mt-10 pt-6 border-t border-[var(--color-border-subtle)] text-[15px] text-[var(--color-text-secondary)]">
                 <Link
                   href="/visual-art-and-research"
                   className="hover:text-[var(--color-accent-mustard)] transition-colors"
@@ -134,7 +136,7 @@ export default function InPraiseOfShadowsClient() {
                   &larr; Back to Visual Art &amp; Research
                 </Link>
               </div>
-            </div>
+            </SectionReveal>
           </div>
         </div>
       </div>

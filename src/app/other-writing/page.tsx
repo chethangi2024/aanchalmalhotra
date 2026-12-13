@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { anthologiesData, selectedEssaysArticlesData } from "@/data/otherWritingData";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -37,7 +38,8 @@ export default function OtherWritingPage() {
           </div>
 
           {/* Section 1: Selected Essays & Articles */}
-          <section className="mb-16 md:mb-24">
+          <SectionReveal className="mb-16 md:mb-24">
+          <section>
             <h2
               className="font-normal text-[var(--color-text-primary)] pb-3 mb-6 border-b border-[var(--color-border-subtle)] leading-snug"
               style={{ fontSize: "22px" }}
@@ -74,10 +76,13 @@ export default function OtherWritingPage() {
               ))}
             </div>
           </section>
+          </SectionReveal>
 
           {/* Section 2: Anthologies */}
+          <SectionReveal staggerSelector="[data-reveal-item]">
           <section>
             <h2
+              data-reveal-item
               className="font-normal text-[var(--color-text-primary)] pb-3 mb-8 border-b border-[var(--color-border-subtle)] leading-snug"
               style={{ fontSize: "22px" }}
             >
@@ -86,7 +91,7 @@ export default function OtherWritingPage() {
 
             <div className="flex flex-col space-y-10 md:space-y-12">
               {anthologiesData.map((item) => (
-                <div key={item.id} className="flex items-start gap-5 sm:gap-6 group">
+                <div key={item.id} data-reveal-item className="flex items-start gap-5 sm:gap-6 group">
                   {item.coverImage ? (
                     <div className="relative w-[90px] sm:w-[105px] aspect-[2/3] shrink-0 overflow-hidden shadow-[0_2px_12px_rgba(28,27,26,0.08)] bg-[var(--color-bg-elevated)] border border-[var(--color-border-subtle)]">
                       <Image
@@ -161,6 +166,7 @@ export default function OtherWritingPage() {
               ))}
             </div>
           </section>
+          </SectionReveal>
         </div>
       </div>
     </div>

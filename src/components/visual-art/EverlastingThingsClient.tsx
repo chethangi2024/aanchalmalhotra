@@ -10,6 +10,7 @@ import {
   getOptimizedSlideshowUrl,
 } from "@/lib/imageUrls";
 import { LightboxItem } from "@/data/types";
+import SectionReveal from "@/components/ui/SectionReveal";
 
 const GalleryLightbox = dynamic(() => import("@/components/ui/GalleryLightbox"), {
   ssr: false,
@@ -179,14 +180,15 @@ export default function EverlastingThingsClient({
             </div>
 
             {/* About Section - Directly beneath gallery, matching In Praise of Shadows */}
-            <div className="mt-14 sm:mt-18 pt-8 sm:pt-10 border-t border-[var(--color-border-subtle)] text-left">
+            <SectionReveal className="mt-14 sm:mt-18 pt-8 sm:pt-10 border-t border-[var(--color-border-subtle)] text-left" staggerSelector="[data-reveal-item]">
               <h2
+                data-reveal-item
                 className="font-normal text-[#222222] m-0 mb-5 font-[family-name:var(--font-serif-display)]"
                 style={{ fontSize: "22px" }}
               >
                 About
               </h2>
-              <div className="text-[17px] leading-[26px] text-[#000000] [font-variant-numeric:oldstyle-nums] font-normal not-italic text-justify [text-align-last:left] space-y-5">
+              <div data-reveal-item className="text-[17px] leading-[26px] text-[#000000] [font-variant-numeric:oldstyle-nums] font-normal not-italic text-justify [text-align-last:left] space-y-5">
                 <p className="m-0 leading-[26px]">
                   This Visual Research Guide spans the five years I spent working on{" "}
                   <em className="italic">The Book of Everlasting Things</em>. It is meandering and fragmented
@@ -256,7 +258,7 @@ export default function EverlastingThingsClient({
                   notebooks, illustrations, research outlines, and marked-up manuscripts. <em className="italic">The Book of Everlasting Things</em> may have begun with my mother’s memory of scent, but I could not have known where it would eventually lead me: across history, beyond partition lines, on the other side of oceans, and deep into memory. This Guide is but a record of that journey.
                 </p>
               </div>
-              <div className="mt-10 pt-6 border-t border-[var(--color-border-subtle)] flex flex-wrap items-center justify-between gap-4 text-[15px] text-[var(--color-text-secondary)]">
+              <div data-reveal-item className="mt-10 pt-6 border-t border-[var(--color-border-subtle)] flex flex-wrap items-center justify-between gap-4 text-[15px] text-[var(--color-text-secondary)]">
                 <Link
                   href="/books/the-book-of-everlasting-things"
                   className="hover:text-[var(--color-accent-mustard)] transition-colors"
@@ -270,7 +272,7 @@ export default function EverlastingThingsClient({
                   All Visual Art &amp; Research &rarr;
                 </Link>
               </div>
-            </div>
+            </SectionReveal>
           </div>
         </div>
       </div>

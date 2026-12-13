@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
+import SectionReveal from "@/components/ui/SectionReveal";
 import { createPageMetadata, getBreadcrumbSchema } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -157,7 +158,8 @@ export default function PressAndInterviewsPage() {
           </div>
 
           {/* SECTION 1: INTERVIEW */}
-          <section className="mb-8 md:mb-10" aria-labelledby="heading-interview">
+          <SectionReveal staggerSelector=".press-reveal-item" className="mb-8 md:mb-10">
+          <section aria-labelledby="heading-interview">
             <h2
               id="heading-interview"
               className="press-reveal-item font-[family-name:var(--font-serif-display)] text-[#222222] text-[22px] font-semibold tracking-[0.08em] m-0 mb-3 leading-snug"
@@ -168,10 +170,11 @@ export default function PressAndInterviewsPage() {
               {interviewEntries.map((item, idx) => renderEntry(item, idx))}
             </div>
           </section>
+          </SectionReveal>
 
           {/* SECTION 2: PODCAST & VIDEO */}
+          <SectionReveal staggerSelector=".press-reveal-item" className="mb-8 md:mb-10">
           <section
-            className="mb-8 md:mb-10"
             aria-labelledby="heading-podcast-video"
           >
             <h2
@@ -184,9 +187,11 @@ export default function PressAndInterviewsPage() {
               {podcastVideoEntries.map((item, idx) => renderEntry(item, idx))}
             </div>
           </section>
+          </SectionReveal>
 
           {/* SECTION 3: OTHER */}
-          <section className="mb-8 md:mb-10" aria-labelledby="heading-other">
+          <SectionReveal staggerSelector=".press-reveal-item" className="mb-8 md:mb-10">
+          <section aria-labelledby="heading-other">
             <h2
               id="heading-other"
               className="press-reveal-item font-[family-name:var(--font-serif-display)] text-[#222222] text-[22px] font-semibold tracking-[0.08em] m-0 mb-3 leading-snug"
@@ -197,6 +202,7 @@ export default function PressAndInterviewsPage() {
               {otherEntries.map((item, idx) => renderEntry(item, idx))}
             </div>
           </section>
+          </SectionReveal>
         </div>
       </div>
     </div>

@@ -18,6 +18,56 @@ export default function ReadingGuidePageClient() {
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    let cancelled = false;
+    let ctx: { revert: () => void } | undefined;
+
+    import("@/lib/animations").then(({ registerGSAP, gsap }) => {
+      if (cancelled) return;
+      const guide = document.getElementById("reading-guide");
+      if (!guide) return;
+
+      registerGSAP();
+
+      ctx = gsap.context(() => {
+        const items = gsap.utils.toArray<HTMLElement>(
+          "#reading-guide > div > .book-reveal-section"
+        );
+        items.forEach((item) => {
+          // Keep sections already in the initial viewport visible immediately
+          if (item.getBoundingClientRect().top < window.innerHeight * 0.92) {
+            return;
+          }
+          gsap.fromTo(
+            item,
+            { opacity: 0, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: item,
+                start: "top 96%",
+                toggleActions: "play none none none",
+              },
+            }
+          );
+        });
+      }, guide);
+    });
+
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
+  }, []);
+
+  useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 400) {
         setShowScrollTop(true);
